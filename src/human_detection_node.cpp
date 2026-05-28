@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -34,6 +35,10 @@ class HumanDetectionNode : public rclcpp::Node {
         std::string config_path = declare_parameter<std::string>("config_path", "");
         const bool lazy_load = declare_parameter<bool>("lazy_load", true);
         score_threshold_ = declare_parameter<double>("score_threshold", 0.25);
+        if (!std::isfinite(score_threshold_) || score_threshold_ < 0.0 ||
+            score_threshold_ > 1.0) {
+            throw std::runtime_error("score_threshold out of range, must be in [0, 1]");
+        }
         image_topic_ = declare_parameter<std::string>("image_topic", "/camera/image_raw");
         debug_image_topic_ =
             declare_parameter<std::string>("debug_image_topic", "/human_detection/debug_image");
